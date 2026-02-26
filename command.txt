@@ -1,3 +1,9 @@
+//ใช้เช็ียว่าสามารถใช้งาน Docker ได้หรือไม่
+docker -v
+
+//ใช้คำสั่งนี้เพื่อดูว่า Docker สามารถรันคอนเทนเนอร์ได้หรือไม่
+docker run 
+
 //แสดงสถานะของคอนเทนเนอร์ทั้งหมดที่กำลังรันอยู่
 docker ps --all
 
@@ -81,6 +87,31 @@ docker network ls
 docker run --name mysql --network wordpress -e MYSQL_ROOT_PASSWORD=1111 -e MYSQL_DATABASE=wordpress_db -e MYSQL_USER=wordpress -e MYSQL_PASSWORD=wordpress -d mysql:5.7
 
 //ใช้คำสั่งนี้เพื่อรันคอนเทนเนอร์ WordPress โดยตั้งชื่อคอนเทนเนอร์ว่า "wordpress" และเชื่อมต่อกับเครือข่าย "wordpress" ที่คุณได้สร้างขึ้นก่อนหน้านี้ นอกจากนี้ยังตั้งค่าตัวแปรสภาพแวดล้อมสำหรับการเชื่อมต่อฐานข้อมูล MySQL ซึ่งจะช่วยให้ WordPress สามารถเชื่อมต่อกับ MySQL ได้อย่างถูกต้องภายในคอนเทนเนอร์นี้
-docker run --name pma --network wordpress -p 8888:80 -e PMA_ARBITRARY=1 -d phpmyadmin/phpmyadmin
+docker run --name pma --network wordpress -p 8080:80 -e PMA_ARBITRARY=1 -d phpmyadmin/phpmyadmin
 
 //ใช้คำสั่งนี้เพื่อรันคอนเทนเนอร์ WordPress โดยตั้งชื่อคอนเทนเนอร์ว่า "wordpress" และเชื่อมต่อกับเครือข่าย "wordpress" ที่คุณได้สร้างขึ้นก่อนหน้านี้ นอกจากนี้ยังตั้งค่าตัวแปรสภาพแวดล้อมสำหรับการเชื่อมต่อฐานข้อมูล MySQL ซึ่งจะช่วยให้ WordPress สามารถเชื่อมต่อกับ MySQL ได้อย่างถูกต้องภายในคอนเทนเนอร์นี้ และยังทำการแมปพอร์ต 888 ของโฮสต์ไปยังพอร์ต 80 ของคอนเทนเนอร์ ซึ่งจะทำให้คุณสามารถเข้าถึงเว็บไซต์ WordPress ที่กำลังรันอยู่ในคอนเทนเนอร์ได้ผ่านทางเบราว์เซอร์ของคุณโดยการเข้าไปที่ http://localhost:888 หรือ http://<IP_ADDRESS>:888 ขึ้นอยู่กับการตั้งค่าของระบบของคุณ
+docker run -d --name wordpress --network wordpress -p 888:80 -e WORDPRESS_DB_HOST=mysql -e WORDPRESS_DB_USER=wordpress -e WORDPRESS_DB_PASSWORD=wordpress -e WORDPRESS_DB_NAME=wordpress_db wordpress
+** Join network
+docker network connect wordpress mysql
+docker network connect wordpress pma 
+
+** Show network
+docker network inspect wordpress
+
+//ใช้คำสั่งนี้เพื่อสร้าง volume
+docker volume create wp_voloume
+
+//ลบ
+
+
+docker run -d --name mysql02 --network wordpress02 -v mysql_volume:/var/lib/mysql -e MYSQL_ROOT_PASSWORD=1111 -e MYSQL_DATABASE=wordpress02_db -e MYSQL_USER=wordpress -e MYSQL_PASSWORD=wordpress  mysql:5.7
+
+docker run -d --name wordpress02 --network wordpress02 -v wp_volume:/var/www/html -e WORDPRESS_DB_HOST=mysql02 -e WORDPRESS_DB_USER=wordpress -e WORDPRESS_DB_PASSWORD=wordpress -e WORDPRESS_DB_NAME=wordpress02_db -p 889:80 wordpress
+
+docker run --name pma02 --network wordpress02 -p 8889:80 -e PMA_ARBITRARY=1 -d phpmyadmin/phpmyadmin
+ 
+//แบบ 3 bindmount
+docker network create wordpress03
+docker run -d --name mysql03 --network wordpress03 -v C:\docker101\mysql:/var/lib/mysql -e MYSQL_ROOT_PASSWORD=1111 -e MYSQL_DATABASE=wordpress03_db -e MYSQL_USER=wordpress -e MYSQL_PASSWORD=wordpress  mysql:5.7
+docker run -d --name wordpress03 --network wordpress03 -v C:\docker101\wp:/var/www/html -e WORDPRESS_DB_HOST=mysql03 -e WORDPRESS_DB_USER=wordpress -e WORDPRESS_DB_PASSWORD=wordpress -e WORDPRESS_DB_NAME=wordpress03_db -p 8080:80 wordpress
+docker run --name pma03 --network wordpress03 -p 8890:80 -e PMA_ARBITRARY=1 -d phpmyadmin/phpmyadmin
